@@ -7,12 +7,21 @@ const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
-  // Handle scroll effect for the glassmorphism
+  // Handle scroll effect for glassmorphism
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Prevent background scroll when overlay is active
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+  }, [menuOpen]);
 
   const navLinks = [
     { label: "Home", path: "/" },
@@ -23,84 +32,131 @@ const Navbar: React.FC = () => {
 
   return (
     <nav
-      className={`fixed top-0 z-50 w-full transition-all duration-500 ${
+      className={`fixed top-0 left-0 w-full transition-all duration-700 z-[999] ${
         scrolled
-          ? "py-4 bg-[#050505]/80 backdrop-blur-xl border-b border-[#03FF31]/10"
-          : "py-6 bg-transparent"
+          ? "py-4 bg-[#050505]/95 backdrop-blur-2xl border-b border-[#1A1A1A]"
+          : "py-8 bg-transparent"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-8">
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
         <div className="flex justify-between items-center">
-          {/* Logo with Glow Effect */}
-          <Link to="/" className="group relative flex items-center">
-            <span className="text-2xl font-black tracking-tighter text-white uppercase ">
+          {/* Brand Identity - Non-Italic */}
+          <Link
+            to="/"
+            onClick={() => setMenuOpen(false)}
+            className="relative z-[1001] group flex items-center"
+          >
+            <span className="text-xl md:text-2xl font-black tracking-tighter text-white uppercase">
               Chris Korie
-              <span className="text-[#03FF31] transition-all group-hover:drop-shadow-[0_0_10px_#03FF31]">
-                .
-              </span>
+              <span className="text-[#03FF31]">.</span>
             </span>
-            <div className="absolute -bottom-1 left-0 w-0 h-[2px] bg-[#03FF31] transition-all duration-300 group-hover:w-full"></div>
           </Link>
 
-          {/* Desktop Nav - Tech Brutalist Style */}
-          <div className="hidden md:flex items-center space-x-12">
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center space-x-12">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className={`relative text-[10px] uppercase tracking-[0.3em] font-black transition-all duration-300 group ${
+                className={`relative text-[10px] uppercase tracking-[0.4em] font-black transition-all duration-500 group ${
                   location.pathname === link.path
                     ? "text-[#03FF31]"
-                    : "text-gray-400 hover:text-white"
+                    : "text-gray-500 hover:text-white"
                 }`}
               >
                 {link.label}
-                {/* Underline for active/hover */}
                 <span
-                  className={`absolute -bottom-2 left-0 h-[1px] bg-[#03FF31] transition-all duration-300 ${
+                  className={`absolute -bottom-2 left-0 h-[1px] bg-[#03FF31] transition-all duration-500 ${
                     location.pathname === link.path
                       ? "w-full"
-                      : "w-0 group-hover:w-1/2"
+                      : "w-0 group-hover:w-full"
                   }`}
                 ></span>
               </Link>
             ))}
           </div>
 
-          {/* Contact CTA - Custom Button Style */}
-          <div className="hidden md:block">
-            <button className="px-5 py-2 border border-[#03FF31] text-[#03FF31] text-[10px] uppercase tracking-widest font-bold hover:bg-[#03FF31] hover:text-black transition-all duration-300">
-              Get in touch
-            </button>
+          {/* Desktop CTA */}
+          <div className="hidden lg:block">
+            <a
+              href="mailto:hello@chriskorie.com"
+              className="px-8 py-3 bg-transparent border border-[#1A1A1A] text-white text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-[#03FF31] hover:text-black hover:border-[#03FF31] transition-all duration-500"
+            >
+              Start a Project
+            </a>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Menu Trigger */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden text-[#03FF31] transition-transform active:scale-90"
+            className="lg:hidden relative z-[1001] flex items-center gap-3 text-[#03FF31] p-2 group"
           >
-            {menuOpen ? <FiX size={30} /> : <FiMenu size={30} />}
+            <span className="text-[10px] font-black uppercase tracking-widest text-white hidden sm:block">
+              {menuOpen ? "Close" : "Menu"}
+            </span>
+            <div className="w-10 h-10 flex items-center justify-center bg-[#1A1A1A] rounded-full group-hover:scale-110 transition-transform">
+              {menuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
+            </div>
           </button>
         </div>
       </div>
 
-      {/* Full-Screen Mobile Overlay */}
+      {/* Fixed Full-Screen Overlay - Fixes Scroll Issue */}
       <div
-        className={`fixed inset-0 bg-[#050505] transition-all duration-700 ease-in-out ${
-          menuOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
-        } -z-10 flex flex-col justify-center items-center space-y-8`}
+        className={`fixed top-0 left-0 w-full h-screen bg-[#050505] z-[1000] flex flex-col justify-center transition-all duration-[800ms] ease-[cubic-bezier(0.77,0,0.175,1)] ${
+          menuOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
+        }`}
       >
-        {navLinks.map((link, i) => (
-          <Link
-            key={link.path}
-            to={link.path}
-            onClick={() => setMenuOpen(false)}
-            className="text-4xl font-black uppercase tracking-tighter text-white hover:text-[#03FF31] transition-colors"
-            style={{ transitionDelay: `${i * 100}ms` }}
-          >
-            {link.label}
-          </Link>
-        ))}
+        {/* Sub-grid Background */}
+        <div
+          className="absolute inset-0 opacity-[0.03] pointer-events-none"
+          style={{
+            backgroundImage: `radial-gradient(#03FF31 1px, transparent 1px)`,
+            backgroundSize: "40px 40px",
+          }}
+        ></div>
+
+        <div className="max-w-[1400px] mx-auto w-full px-8 md:px-24 grid grid-cols-1 lg:grid-cols-2 items-center relative z-10">
+          {/* Main Links - Non-Italic */}
+          <div className="space-y-4 md:space-y-8">
+            {navLinks.map((link, i) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                onClick={() => setMenuOpen(false)}
+                className="group flex items-start gap-4 md:gap-8"
+              >
+                <span
+                  className={`font-mono text-xs md:text-sm transition-all duration-700 ${
+                    menuOpen
+                      ? "opacity-30 translate-y-0"
+                      : "opacity-0 translate-y-4"
+                  }`}
+                  style={{ transitionDelay: `${i * 100 + 400}ms` }}
+                >
+                  0{i + 1}
+                </span>
+                <div className="overflow-hidden">
+                  <h2
+                    className={`text-5xl md:text-8xl font-black uppercase tracking-tighter transition-all duration-700 transform ${
+                      menuOpen ? "translate-y-0" : "translate-y-full"
+                    } ${
+                      location.pathname === link.path
+                        ? "text-[#03FF31]"
+                        : "text-white group-hover:text-[#03FF31]"
+                    }`}
+                    style={{ transitionDelay: `${i * 100 + 300}ms` }}
+                  >
+                    {link.label}
+                  </h2>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Contact Details Section */}
+
+        </div>
       </div>
     </nav>
   );
